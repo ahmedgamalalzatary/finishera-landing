@@ -62,6 +62,45 @@ export function SiteFooter() {
             Every installation carries a two-year warranty.
           </p>
         </div>
+
+        {/* Studio credit */}
+        <div
+          data-reveal
+          className="mt-8 flex flex-col gap-5 rounded-lg border border-gypsum/10 bg-gypsum/[0.03] p-5 sm:flex-row sm:items-center sm:justify-between md:px-6"
+        >
+          <a href="https://bittech.site" className="group flex items-center gap-4" data-cursor="Visit">
+            <Image
+              src="/brand/bittech-logo.png"
+              alt=""
+              width={96}
+              height={96}
+              className="size-12 rounded-full ring-1 ring-brass/40 transition-transform duration-700 ease-out-expo group-hover:rotate-[360deg]"
+            />
+            <span>
+              <span className="block text-sm text-gypsum/55">Designed and built by</span>
+              <span className="type-wide block text-lg font-bold text-gypsum transition-colors group-hover:text-brass">
+                BitTechnologies
+              </span>
+            </span>
+          </a>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-gypsum/70">
+            {[
+              ["https://bittech.site", "bittech.site"],
+              ["https://wa.me/201501053600", "WhatsApp +20 150 105 3600"],
+              ["mailto:info@bittech.site", "info@bittech.site"],
+            ].map(([href, label]) => (
+              <li key={href}>
+                <a href={href} className="group relative transition-colors hover:text-gypsum">
+                  {label}
+                  <span
+                    aria-hidden
+                    className="absolute inset-x-0 -bottom-0.5 h-px origin-right scale-x-0 bg-brass transition-transform duration-500 ease-out-expo group-hover:origin-left group-hover:scale-x-100"
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </footer>
   );
