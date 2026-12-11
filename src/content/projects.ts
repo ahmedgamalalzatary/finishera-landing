@@ -1,9 +1,8 @@
 export type Project = {
   id: string;
   title: string;
+  room: string;
   place: string;
-  unit: string;
-  area: string;
   finish: string;
   weeks: number;
   image: string;
@@ -14,98 +13,63 @@ export type Project = {
 
 export const PROJECTS: Project[] = [
   {
-    id: "garden-villa",
-    title: "Garden villa",
+    id: "ceiling-tv-wall",
+    title: "A ceiling that glows",
+    room: "Villa living room",
     place: "Sheikh Zayed",
-    unit: "Villa, from bare concrete",
-    area: "420 m²",
     finish: "Super lux",
-    weeks: 22,
+    weeks: 6,
     image: "/images/villa.jpg",
     alt: "Bright villa living room with a low cream sofa, built-in wall niches and a bronze pendant light",
-    summary:
-      "A family of five bought this villa as a concrete shell. They wanted it calm, bright and easy to keep clean with three children.",
-    scope: [
-      "Plaster, screed and waterproofing for all three floors",
-      "Gypsum ceilings with hidden linear lighting",
-      "Porcelain floors, marble stairs and entrance",
-      "Built-in TV wall with display niches",
-    ],
+    summary: "A double-height living room got a gypsum cove with hidden light and a TV wall with lit display niches.",
+    scope: ["Gypsum cove, hidden LED", "TV wall with niches", "Porcelain slabs"],
   },
   {
-    id: "family-kitchen",
-    title: "Family kitchen",
-    place: "New Cairo",
-    unit: "Apartment, semi-finished",
-    area: "165 m²",
+    id: "open-kitchen",
+    title: "The kitchen, opened up",
+    room: "Apartment kitchen",
+    place: "Beverly Hills, Sheikh Zayed",
     finish: "Lux",
-    weeks: 14,
+    weeks: 5,
     image: "/images/kitchen.jpg",
     alt: "Open kitchen with a marble backsplash, grey island and two bar stools",
-    summary:
-      "The developer delivered plaster and pipes. We redesigned the plan to open the kitchen onto the living room and finished the whole apartment around it.",
-    scope: [
-      "Moved the kitchen wall and rerouted plumbing",
-      "Island with quartz top and integrated appliances",
-      "Marble-look porcelain backsplash",
-      "Lighting plan with dimmable track lights",
-    ],
+    summary: "We took down a wall, moved the plumbing and built an island so the kitchen faces the living room.",
+    scope: ["Wall removed, pipes rerouted", "Quartz island", "Track lighting"],
   },
   {
-    id: "primary-suite",
-    title: "Primary suite",
-    place: "Mostakbal City",
-    unit: "Duplex, from bare concrete",
-    area: "240 m²",
+    id: "walnut-suite",
+    title: "Walnut and warm light",
+    room: "Primary bedroom",
+    place: "Allegria, Sheikh Zayed",
     finish: "Super lux",
-    weeks: 16,
+    weeks: 4,
     image: "/images/bedroom.jpg",
     alt: "Bedroom with walnut panelling, a built-in wardrobe with glass doors and warm hidden lighting",
-    summary:
-      "The upper floor of a duplex turned into a hotel-style suite: bedroom, walk-in wardrobe and bathroom behind one door.",
-    scope: [
-      "Walnut wall panelling and headboard",
-      "Glass-front wardrobe with lit shelves",
-      "Acoustic insulation between floors",
-      "Smart lighting scenes on one switch",
-    ],
+    summary: "Walnut panelling, a glass-front wardrobe with lit shelves and acoustic insulation to the floor above.",
+    scope: ["Walnut panelling", "Lit glass wardrobe", "Acoustic insulation"],
   },
   {
     id: "marble-baths",
-    title: "Marble bathrooms",
-    place: "Zamalek",
-    unit: "Apartment, renovation",
-    area: "3 bathrooms",
+    title: "Book-matched marble",
+    room: "Three bathrooms",
+    place: "New Giza",
     finish: "Ultra lux",
     weeks: 7,
     image: "/images/bath.jpg",
     alt: "Marble bathroom with a white vessel basin, round brass-framed mirror and brass tap",
-    summary:
-      "A 1960s apartment kept its high ceilings and lost its leaking pipes. Every bathroom was stripped to the slab and rebuilt.",
-    scope: [
-      "Full strip-out and new plumbing to the riser",
-      "Book-matched marble walls",
-      "Brushed brass fixtures",
-      "Underfloor heating in the main bathroom",
-    ],
+    summary: "Stripped to the slab, new pipes to the riser, then marble walls and brushed brass fixtures.",
+    scope: ["Full strip-out", "Book-matched marble", "Brushed brass"],
   },
   {
     id: "clinic",
-    title: "Dental clinic",
-    place: "Heliopolis",
-    unit: "Clinic, from bare concrete",
-    area: "180 m²",
+    title: "A calmer waiting room",
+    room: "Dental clinic",
+    place: "6th of October",
     finish: "Lux",
     weeks: 9,
     image: "/images/clinic.jpg",
     alt: "Clinic reception with a marble desk, wood slat wall and cube pendant lights",
-    summary:
-      "A reception, four treatment rooms and a sterilisation room, built to Ministry of Health requirements and finished in nine weeks.",
-    scope: [
-      "Medical gas and dedicated electrical lines",
-      "Washable antibacterial wall finishes",
-      "Marble reception desk and wood slat wall",
-      "Handed over with all permits",
-    ],
+    summary: "A marble reception desk, a wood slat wall and washable antibacterial finishes in four treatment rooms.",
+    scope: ["Marble reception", "Wood slat wall", "Medical-grade finishes"],
   },
 ];

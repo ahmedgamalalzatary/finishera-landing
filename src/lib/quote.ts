@@ -20,12 +20,12 @@ export const FINISH_LEVELS = [
 ] as const;
 
 export const LOCATIONS = [
-  { value: "new-cairo", label: "New Cairo" },
   { value: "sheikh-zayed", label: "Sheikh Zayed" },
   { value: "october", label: "6th of October" },
+  { value: "new-giza", label: "New Giza" },
+  { value: "zayed-compounds", label: "Beverly Hills or Allegria" },
+  { value: "new-cairo", label: "New Cairo" },
   { value: "new-capital", label: "New Administrative Capital" },
-  { value: "mostakbal", label: "Mostakbal City" },
-  { value: "heliopolis", label: "Heliopolis or Nasr City" },
   { value: "north-coast", label: "North Coast" },
   { value: "other", label: "Somewhere else" },
 ] as const;
@@ -90,11 +90,11 @@ export type QuoteErrors = Partial<Record<keyof QuoteInput, string>>;
 
 export function validateQuote(input: Partial<QuoteInput> & Pick<QuoteInput, "area" | "name" | "phone">): QuoteErrors {
   const errors: QuoteErrors = {};
-  if (!input.unitType) errors.unitType = "Choose the type of unit.";
-  if (!input.currentState) errors.currentState = "Choose what state the unit is in today.";
+  if (!input.unitType) errors.unitType = "Choose the type of space.";
+  if (!input.currentState) errors.currentState = "Choose what state the space is in today.";
   if (!input.finishLevel) errors.finishLevel = "Choose a finish level.";
   if (!areaInRange(input.area)) errors.area = "Enter an area between 40 and 2,000 m².";
-  if (!input.location) errors.location = "Choose where the unit is.";
+  if (!input.location) errors.location = "Choose where the space is.";
   if (input.name.trim().length < 2) errors.name = "Enter your name.";
   if (!input.phone.trim()) errors.phone = "Enter a mobile number so the site manager can call you.";
   else if (!normalizePhone(input.phone)) errors.phone = "Enter an 11-digit Egyptian mobile number starting with 01.";

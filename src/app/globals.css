@@ -10,8 +10,13 @@
   --color-line: #cfd1cb;
 
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-bodoni), "Didot", Georgia, serif;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-marquee-reverse: marquee 46s linear infinite reverse;
 }
 
 @layer base {
@@ -52,6 +57,43 @@
   }
 }
 
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes scroll-cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15) rotate(45deg);
+  }
+}
+
 @layer components {
   /* The wide cut echoes the logo's wordmark; body text stays at normal width. */
   .type-wide {
@@ -65,4 +107,147 @@
     letter-spacing: -0.035em;
     line-height: 0.95;
   }
+
+  /* High-contrast Didone for headlines: the luxury voice. */
+  .type-serif {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+}
+
+/* ---------- Scroll motion (classes toggled by <Motion />) ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Fade and rise */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(2.5rem);
+    transition:
+      opacity 1s var(--ease-out-soft),
+      transform 1.2s var(--ease-out-expo);
+    transition-delay: calc(var(--d, 0) * 1ms);
+  }
+  [data-reveal].is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Headline lines slide up out of a mask */
+  [data-lines] .line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+  [data-lines] .line > span {
+    display: block;
+    transform: translateY(135%) rotate(2deg);
+    transform-origin: left top;
+    transition: transform 1.3s var(--ease-out-expo);
+    transition-delay: calc(var(--i, 0) * 110ms + var(--d, 0) * 1ms);
+  }
+  [data-lines].is-in .line > span {
+    transform: none;
+  }
+
+  /* Images open like a curtain */
+  /* The clip sits on the children: a fully clipped target never counts as visible to IntersectionObserver. */
+  [data-curtain] > * {
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 1.5s var(--ease-out-expo);
+    transition-delay: calc(var(--d, 0) * 1ms);
+  }
+  [data-curtain] img {
+    transform: scale(1.25);
+    transition: transform 2.2s var(--ease-out-expo);
+    transition-delay: calc(var(--d, 0) * 1ms);
+  }
+  [data-curtain].is-in > * {
+    clip-path: inset(0 0 0 0);
+  }
+  [data-curtain].is-in img {
+    transform: scale(1);
+  }
+
+  /* Line drawings ink themselves in. Paths use pathLength="1". */
+  [data-draw] .ink {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 2.2s var(--ease-out-soft);
+    transition-delay: calc(var(--i, 0) * 90ms + var(--d, 0) * 1ms);
+  }
+  [data-draw] .note {
+    opacity: 0;
+    transition: opacity 0.8s ease-out;
+    transition-delay: calc(var(--i, 0) * 90ms + var(--d, 0) * 1ms);
+  }
+  [data-draw].is-in .ink {
+    stroke-dashoffset: 0;
+  }
+  [data-draw].is-in .note {
+    opacity: 1;
+  }
+  .group:hover [data-draw].is-in .ink {
+    animation: redraw 1.4s var(--ease-out-soft);
+  }
+
+  /* Words light up one by one as the paragraph passes through the screen */
+  [data-scrub] .word {
+    opacity: clamp(0.14, calc((var(--p, 0) * 2.6 - 0.55 - var(--w)) * 9 + 0.14), 1);
+    transition: opacity 0.2s linear;
+  }
+
+  /* Parallax: moves against the scroll */
+  [data-parallax] {
+    transform: translate3d(0, calc((var(--p, 0.5) - 0.5) * var(--speed, -18) * 1%), 0);
+  }
+
+  /* Big footer word: letters drop in */
+  [data-letters] .letter {
+    display: inline-block;
+    transform: translateY(105%);
+    transition: transform 1.2s var(--ease-out-expo);
+    transition-delay: calc(var(--i, 0) * 55ms);
+  }
+  [data-letters].is-in .letter {
+    transform: none;
+  }
+}
+
+@keyframes redraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Film grain over dark sections, for a printed, expensive feel */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Custom cursor (fine pointers only; the native cursor stays visible) */
+.cursor-layer {
+  display: none;
+}
+body[data-pointer="on"] .cursor-layer {
+  display: block;
+}
+#cursor-ring[data-state="link"] .cursor-ring {
+  scale: 1.7;
+  background-color: rgb(212 171 53 / 0.12);
+}
+#cursor-ring[data-state="label"] .cursor-ring {
+  scale: 2.3;
+  background-color: var(--color-brass);
 }

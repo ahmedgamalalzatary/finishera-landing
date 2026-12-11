@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Archivo, Bodoni_Moda } from "next/font/google";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -8,10 +8,17 @@ const archivo = Archivo({
   axes: ["wdth"],
 });
 
+const bodoni = Bodoni_Moda({
+  variable: "--font-bodoni",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+});
+
 export const metadata: Metadata = {
   title: "Finishera — Interior finishing & decor",
   description:
-    "Finishera takes apartments, villas and clinics from bare concrete to move-in ready, with one fixed price agreed before work starts.",
+    "Finishera is an interior finishing company in Sheikh Zayed. Plaster, ceilings, marble, joinery and lighting by our own crews, for one fixed price.",
   icons: { icon: "/brand/finishera-mark.png" },
 };
 
@@ -21,7 +28,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${archivo.variable} antialiased`}>
+    <html lang="en" className={`${archivo.variable} ${bodoni.variable} antialiased`}>
       <body>{children}</body>
     </html>
   );

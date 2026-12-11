@@ -1,5 +1,6 @@
 "use client";
 
+import { Lines } from "@/components/Text";
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -24,7 +25,7 @@ const EXTRAS = ["Kitchen cabinets", "Wardrobes", "Air conditioning", "Smart home
 const START_OPTIONS = ["As soon as possible", "Within three months", "Later this year", "Just comparing prices"];
 
 const STEPS: { label: string; title: string; fields: (keyof QuoteInput)[] }[] = [
-  { label: "Unit", title: "What are we finishing?", fields: ["unitType"] },
+  { label: "Space", title: "What are we finishing?", fields: ["unitType"] },
   { label: "Size", title: "How big is it, and where?", fields: ["area", "location"] },
   { label: "Condition", title: "What state is it in today?", fields: ["currentState"] },
   { label: "Finish", title: "Pick a finish level.", fields: ["finishLevel"] },
@@ -122,16 +123,16 @@ export function QuoteForm() {
   return (
     <section id="quote" aria-labelledby="quote-title" className="mx-auto max-w-[90rem] px-5 py-24 md:px-10 md:py-36">
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <h2 id="quote-title" className="type-display text-[clamp(2.2rem,5vw,4.5rem)]">
-          Plan your finish
+        <h2 id="quote-title" data-lines className="type-serif text-[clamp(2.6rem,6vw,5.5rem)]">
+          <Lines lines={["Plan your", <em key="b">finish.</em>]} />
         </h2>
-        <p className="max-w-[44ch] text-lg text-ink/75">
+        <p data-reveal className="max-w-[44ch] text-lg text-ink/75">
           Five quick questions and you will see a rough price. An engineer then visits for free and turns it into a fixed
           quote.
         </p>
       </div>
 
-      <div className="mt-12 grid overflow-hidden rounded-lg shadow-[0_30px_80px_-40px_rgba(25,41,57,0.45)] md:mt-16 lg:grid-cols-[1fr_24rem]">
+      <div data-reveal className="mt-12 grid overflow-hidden rounded-lg shadow-[0_30px_80px_-40px_rgba(25,41,57,0.45)] md:mt-16 lg:grid-cols-[1fr_24rem]">
         {/* The planner */}
         <div className="flex min-h-[38rem] flex-col bg-white">
           {sent ? (
@@ -154,7 +155,7 @@ export function QuoteForm() {
                 onClick={reset}
                 className="mt-10 inline-flex h-12 w-fit items-center rounded-full border border-ink/25 px-6 font-medium transition-colors hover:border-ink"
               >
-                Plan another unit
+                Plan another space
               </button>
             </div>
           ) : (
@@ -454,7 +455,7 @@ export function QuoteForm() {
             {sent && <p className="text-sm font-medium text-brass">{sent}</p>}
           </div>
           <dl className="mt-6 flex-1 divide-y divide-dashed divide-gypsum/15 border-y border-dashed border-gypsum/15">
-            <SpecRow term="Unit" value={labelOf(UNIT_TYPES, form.unitType)} onEdit={edit(0)} />
+            <SpecRow term="Space" value={labelOf(UNIT_TYPES, form.unitType)} onEdit={edit(0)} />
             <SpecRow term="Area" value={step > 1 || form.location ? `${form.area} m²` : undefined} onEdit={edit(1)} />
             <SpecRow term="Location" value={labelOf(LOCATIONS, form.location)} onEdit={edit(1)} />
             <SpecRow term="Condition" value={labelOf(CURRENT_STATES, form.currentState)} onEdit={edit(2)} />
@@ -475,7 +476,7 @@ export function QuoteForm() {
                 <p className="mt-3">About {estimate.weeks} weeks from signing to handover</p>
               </>
             ) : (
-              <p className="mt-2 text-gypsum/80">Appears once you pick the unit, its condition and a finish.</p>
+              <p className="mt-2 text-gypsum/80">Appears once you pick the space, its condition and a finish.</p>
             )}
             <p className="mt-6 text-sm leading-relaxed text-gypsum/50">
               Materials and labour at 2026 prices. The engineer fixes the final price after the visit.
