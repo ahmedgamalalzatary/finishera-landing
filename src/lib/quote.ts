@@ -1,33 +1,33 @@
 export const UNIT_TYPES = [
-  { value: "apartment", label: "Apartment", factor: 1 },
-  { value: "duplex", label: "Duplex or penthouse", factor: 1.08 },
-  { value: "villa", label: "Villa", factor: 1.15 },
-  { value: "office", label: "Office", factor: 0.95 },
-  { value: "clinic", label: "Clinic or shop", factor: 1.1 },
+  { value: "apartment", factor: 1 },
+  { value: "duplex", factor: 1.08 },
+  { value: "villa", factor: 1.15 },
+  { value: "office", factor: 0.95 },
+  { value: "clinic", factor: 1.1 },
 ] as const;
 
 export const CURRENT_STATES = [
-  { value: "core-shell", label: "Bare concrete", hint: "Core and shell, nothing installed", factor: 1 },
-  { value: "semi-finished", label: "Semi-finished", hint: "Plaster and pipes are in", factor: 0.75 },
-  { value: "renovation", label: "Needs renovation", hint: "Old finishes to strip out first", factor: 1.1 },
+  { value: "core-shell", factor: 1 },
+  { value: "semi-finished", factor: 0.75 },
+  { value: "renovation", factor: 1.1 },
 ] as const;
 
 export const FINISH_LEVELS = [
-  { value: "standard", label: "Standard", hint: "Ceramic floors, plastic paint, local fixtures", rate: [6_000, 8_000], pace: 0.8 },
-  { value: "lux", label: "Lux", hint: "Porcelain, gypsum ceilings, branded fixtures", rate: [8_000, 9_000], pace: 1 },
-  { value: "super-lux", label: "Super lux", hint: "Marble accents, hidden lighting, custom joinery", rate: [9_500, 14_000], pace: 1.3 },
-  { value: "ultra-lux", label: "Ultra super lux", hint: "Imported marble, smart home, bespoke everything", rate: [15_000, 20_000], pace: 1.6 },
+  { value: "standard", rate: [6_000, 8_000], pace: 0.8 },
+  { value: "lux", rate: [8_000, 9_000], pace: 1 },
+  { value: "super-lux", rate: [9_500, 14_000], pace: 1.3 },
+  { value: "ultra-lux", rate: [15_000, 20_000], pace: 1.6 },
 ] as const;
 
 export const LOCATIONS = [
-  { value: "sheikh-zayed", label: "Sheikh Zayed" },
-  { value: "october", label: "6th of October" },
-  { value: "new-giza", label: "New Giza" },
-  { value: "zayed-compounds", label: "Beverly Hills or Allegria" },
-  { value: "new-cairo", label: "New Cairo" },
-  { value: "new-capital", label: "New Administrative Capital" },
-  { value: "north-coast", label: "North Coast" },
-  { value: "other", label: "Somewhere else" },
+  { value: "sheikh-zayed" },
+  { value: "october" },
+  { value: "new-giza" },
+  { value: "zayed-compounds" },
+  { value: "new-cairo" },
+  { value: "new-capital" },
+  { value: "north-coast" },
+  { value: "other" },
 ] as const;
 
 export type UnitType = (typeof UNIT_TYPES)[number]["value"];
@@ -71,12 +71,10 @@ export function estimateQuote(
   };
 }
 
-export function formatEGP(value: number): string {
-  if (value >= 1_000_000) {
-    const millions = Math.round(value / 10_000) / 100;
-    return `EGP ${millions}M`;
-  }
-  return `EGP ${Math.round(value / 1_000)}K`;
+/** "1.25M" / "850K" in English, "1.25 مليون" / "850 ألف" in Arabic: the patterns come from the dictionary. */
+export function formatEGP(value: number, units: { million: string; thousand: string }): string {
+  if (value >= 1_000_000) return units.million.replace("{n}", String(Math.round(value / 10_000) / 100));
+  return units.thousand.replace("{n}", String(Math.round(value / 1_000)));
 }
 
 export function normalizePhone(raw: string): string | null {
@@ -88,15 +86,29 @@ export function normalizePhone(raw: string): string | null {
 
 export type QuoteErrors = Partial<Record<keyof QuoteInput, string>>;
 
-export function validateQuote(input: Partial<QuoteInput> & Pick<QuoteInput, "area" | "name" | "phone">): QuoteErrors {
+export type QuoteMessages = {
+  unitType: string;
+  currentState: string;
+  finishLevel: string;
+  area: string;
+  location: string;
+  name: string;
+  phoneMissing: string;
+  phoneInvalid: string;
+};
+
+export function validateQuote(
+  input: Partial<QuoteInput> & Pick<QuoteInput, "area" | "name" | "phone">,
+  messages: QuoteMessages,
+): QuoteErrors {
   const errors: QuoteErrors = {};
-  if (!input.unitType) errors.unitType = "Choose the type of space.";
-  if (!input.currentState) errors.currentState = "Choose what state the space is in today.";
-  if (!input.finishLevel) errors.finishLevel = "Choose a finish level.";
-  if (!areaInRange(input.area)) errors.area = "Enter an area between 40 and 2,000 m².";
-  if (!input.location) errors.location = "Choose where the space is.";
-  if (input.name.trim().length < 2) errors.name = "Enter your name.";
-  if (!input.phone.trim()) errors.phone = "Enter a mobile number so the site manager can call you.";
-  else if (!normalizePhone(input.phone)) errors.phone = "Enter an 11-digit Egyptian mobile number starting with 01.";
+  if (!input.unitType) errors.unitType = messages.unitType;
+  if (!input.currentState) errors.currentState = messages.currentState;
+  if (!input.finishLevel) errors.finishLevel = messages.finishLevel;
+  if (!areaInRange(input.area)) errors.area = messages.area;
+  if (!input.location) errors.location = messages.location;
+  if (input.name.trim().length < 2) errors.name = messages.name;
+  if (!input.phone.trim()) errors.phone = messages.phoneMissing;
+  else if (!normalizePhone(input.phone)) errors.phone = messages.phoneInvalid;
   return errors;
 }

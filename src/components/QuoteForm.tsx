@@ -20,17 +20,11 @@ import {
   type QuoteInput,
   type UnitType,
 } from "@/lib/quote";
+import type { Dict } from "@/i18n/en";
+import { fill } from "@/i18n/fill";
 
-const EXTRAS = ["Kitchen cabinets", "Wardrobes", "Air conditioning", "Smart home"];
-const START_OPTIONS = ["As soon as possible", "Within three months", "Later this year", "Just comparing prices"];
-
-const STEPS: { label: string; title: string; fields: (keyof QuoteInput)[] }[] = [
-  { label: "Space", title: "What are we finishing?", fields: ["unitType"] },
-  { label: "Size", title: "How big is it, and where?", fields: ["area", "location"] },
-  { label: "Condition", title: "What state is it in today?", fields: ["currentState"] },
-  { label: "Finish", title: "Pick a finish level.", fields: ["finishLevel"] },
-  { label: "Contact", title: "Where should the engineer call?", fields: ["name", "phone"] },
-];
+/** Which answers each step collects. Labels and titles come from the dictionary, in the same order. */
+const STEP_FIELDS: (keyof QuoteInput)[][] = [["unitType"], ["area", "location"], ["currentState"], ["finishLevel"], ["name", "phone"]];
 
 const SWATCHES: Record<FinishLevel, string> = {
   standard: "/images/swatch-standard.jpg",
@@ -52,12 +46,10 @@ type Form = {
   notes: string;
 };
 
-const EMPTY: Form = { area: 150, extras: [], start: START_OPTIONS[0], name: "", phone: "", notes: "" };
-
-const labelOf = <T extends string>(list: readonly { value: T; label: string }[], value?: T) =>
-  list.find((item) => item.value === value)?.label;
-
-export function QuoteForm() {
+export function QuoteForm({ t }: { t: Dict["quote"] }) {
+  const EMPTY: Form = { area: 150, extras: [], start: t.starts[0], name: "", phone: "", notes: "" };
+  const STEPS = t.steps.map((item, index) => ({ ...item, fields: STEP_FIELDS[index] }));
+  const money = (value: number) => formatEGP(value, t);
   const [form, setForm] = useState<Form>(EMPTY);
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<QuoteErrors>({});
@@ -84,7 +76,7 @@ export function QuoteForm() {
   };
 
   const stepErrors = (index: number, values: Form = form) => {
-    const all = validateQuote(values);
+    const all = validateQuote(values, t.errors);
     return Object.fromEntries(STEPS[index].fields.filter((field) => all[field]).map((field) => [field, all[field]])) as QuoteErrors;
   };
 
@@ -124,11 +116,10 @@ export function QuoteForm() {
     <section id="quote" aria-labelledby="quote-title" className="mx-auto max-w-[90rem] px-5 py-24 md:px-10 md:py-36">
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <h2 id="quote-title" data-lines className="type-serif text-[clamp(2.6rem,6vw,5.5rem)]">
-          <Lines lines={["Plan your", <em key="b">finish.</em>]} />
+          <Lines lines={[t.title[0], <em key="b">{t.title[1]}</em>]} />
         </h2>
         <p data-reveal className="max-w-[44ch] text-lg text-ink/75">
-          Five quick questions and you will see a rough price. An engineer then visits for free and turns it into a fixed
-          quote.
+          {t.intro}
         </p>
       </div>
 
@@ -143,19 +134,18 @@ export function QuoteForm() {
                 </svg>
               </p>
               <h3 ref={headingRef} tabIndex={-1} className="type-wide mt-8 text-3xl font-bold outline-none md:text-5xl">
-                Site visit requested
+                {t.sentTitle}
               </h3>
               <p className="mt-5 max-w-[50ch] text-lg text-ink/75">
-                Thank you, {form.name.trim().split(/\s+/)[0]}. A site manager will call {form.phone.trim()} within one
-                working day to pick a time for the visit. Your reference is{" "}
-                <strong className="whitespace-nowrap text-ink">{sent}</strong>.
+                {fill(t.sentBody, { name: form.name.trim().split(/\s+/)[0], phone: form.phone.trim() })}{" "}
+                <strong dir="ltr" className="whitespace-nowrap text-ink">{sent}</strong>.
               </p>
               <button
                 type="button"
                 onClick={reset}
                 className="mt-10 inline-flex h-12 w-fit items-center rounded-full border border-ink/25 px-6 font-medium transition-colors hover:border-ink"
               >
-                Plan another space
+                {t.again}
               </button>
             </div>
           ) : (
@@ -167,7 +157,7 @@ export function QuoteForm() {
               }}
               className="flex flex-1 flex-col"
             >
-              <nav aria-label="Planner steps" className="border-b border-line px-5 md:px-10">
+              <nav aria-label={t.stepsLabel} className="border-b border-line px-5 md:px-10">
                 <ol className="flex gap-1.5 py-4 md:gap-2">
                   {STEPS.map((item, index) => {
                     const done = index < step;
@@ -179,7 +169,7 @@ export function QuoteForm() {
                           disabled={!reachable(index)}
                           onClick={() => goTo(index)}
                           aria-current={current ? "step" : undefined}
-                          className="group flex w-full flex-col gap-2.5 rounded-sm py-1 text-left disabled:cursor-not-allowed"
+                          className="group flex w-full flex-col gap-2.5 rounded-sm py-1 text-start disabled:cursor-not-allowed"
                         >
                           <span
                             aria-hidden
@@ -188,7 +178,7 @@ export function QuoteForm() {
                           <span
                             className={`truncate text-xs font-medium sm:text-sm ${current ? "text-ink" : done ? "text-ink/70 group-hover:text-ink" : "text-ink/40"}`}
                           >
-                            <span className="sr-only">Step {index + 1}: </span>
+                            <span className="sr-only">{fill(t.stepSr, { n: index + 1 })}</span>
                             {item.label}
                           </span>
                         </button>
@@ -202,9 +192,7 @@ export function QuoteForm() {
                 key={step}
                 className="flex-1 animate-[step-in_450ms_var(--ease-out-soft)] px-5 py-9 motion-reduce:animate-none md:px-10 md:py-12"
               >
-                <p className="text-ink/55">
-                  Step {step + 1} of {STEPS.length}
-                </p>
+                <p className="text-ink/55">{fill(t.stepOf, { n: step + 1, total: STEPS.length })}</p>
                 <h3
                   ref={headingRef}
                   tabIndex={-1}
@@ -219,7 +207,7 @@ export function QuoteForm() {
                       {UNIT_TYPES.map((unit) => (
                         <Tile key={unit.value} selected={form.unitType === unit.value} onClick={() => choose("unitType", unit.value)}>
                           <UnitIcon type={unit.value} />
-                          <span className="mt-6 font-semibold leading-snug">{unit.label}</span>
+                          <span className="mt-6 font-semibold leading-snug">{t.units[unit.value]}</span>
                         </Tile>
                       ))}
                     </Choices>
@@ -229,10 +217,10 @@ export function QuoteForm() {
                     <div className="space-y-10">
                       <div>
                         <label htmlFor="area" className="text-lg font-semibold">
-                          Net area
+                          {t.area}
                         </label>
                         <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-5">
-                          <div className="flex items-baseline gap-2">
+                          <div dir="ltr" className="flex items-baseline gap-2">
                             {/* A hidden copy of the number sizes the field to its digits. */}
                             <span className="type-display inline-grid text-6xl md:text-7xl">
                               <span aria-hidden className="invisible col-start-1 row-start-1 whitespace-pre px-0.5 pb-1">
@@ -251,11 +239,11 @@ export function QuoteForm() {
                                 className="col-start-1 row-start-1 w-0 min-w-full border-b-2 border-ink/15 bg-transparent px-0.5 pb-1 outline-none transition-colors [appearance:textfield] focus:border-brass aria-invalid:border-red-700 [&::-webkit-inner-spin-button]:appearance-none"
                               />
                             </span>
-                            <span className="type-wide text-2xl font-bold text-ink/50">m²</span>
+                            <span className="type-wide text-2xl font-bold text-ink/50">{t.sqm}</span>
                           </div>
                           <input
                             type="range"
-                            aria-label="Net area in square metres"
+                            aria-label={t.areaRange}
                             min={AREA_MIN}
                             max={600}
                             step={5}
@@ -271,11 +259,11 @@ export function QuoteForm() {
                         )}
                       </div>
                       <fieldset>
-                        <legend className="text-lg font-semibold">Location</legend>
+                        <legend className="text-lg font-semibold">{t.location}</legend>
                         <Choices error={errors.location} className="mt-4 flex flex-wrap gap-2.5">
                           {LOCATIONS.map((location) => (
                             <Pill key={location.value} selected={form.location === location.value} onClick={() => update("location", location.value)}>
-                              {location.label}
+                              {t.locations[location.value]}
                             </Pill>
                           ))}
                         </Choices>
@@ -288,15 +276,15 @@ export function QuoteForm() {
                       {CURRENT_STATES.map((state) => (
                         <Tile key={state.value} selected={form.currentState === state.value} onClick={() => choose("currentState", state.value)}>
                           <span>
-                            <span className="type-wide block text-xl font-bold">{state.label}</span>
-                            <span className="mt-2 block text-sm opacity-70">{state.hint}</span>
+                            <span className="type-wide block text-xl font-bold">{t.states[state.value].label}</span>
+                            <span className="mt-2 block text-sm opacity-70">{t.states[state.value].hint}</span>
                           </span>
                           <span className="mt-8 text-sm font-medium">
                             {state.factor === 1
-                              ? "Base price"
+                              ? t.basePrice
                               : state.factor < 1
-                                ? `About ${Math.round((1 - state.factor) * 100)}% less`
-                                : `About ${Math.round((state.factor - 1) * 100)}% more`}
+                                ? fill(t.less, { n: Math.round((1 - state.factor) * 100) })
+                                : fill(t.more, { n: Math.round((state.factor - 1) * 100) })}
                           </span>
                         </Tile>
                       ))}
@@ -314,7 +302,7 @@ export function QuoteForm() {
                               type="button"
                               aria-pressed={selected}
                               onClick={() => update("finishLevel", level.value)}
-                              className={`group overflow-hidden rounded-md border text-left transition-[border-color,box-shadow] duration-300 ${selected ? "border-ink shadow-[0_0_0_2px_var(--color-ink)]" : "border-line hover:border-ink/40"}`}
+                              className={`group overflow-hidden rounded-md border text-start transition-[border-color,box-shadow] duration-300 ${selected ? "border-ink shadow-[0_0_0_2px_var(--color-ink)]" : "border-line hover:border-ink/40"}`}
                             >
                               <span className="relative block aspect-[4/3] overflow-hidden">
                                 <Image
@@ -325,7 +313,7 @@ export function QuoteForm() {
                                   className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-105"
                                 />
                                 {selected && (
-                                  <span aria-hidden className="absolute right-3 top-3 grid size-8 place-items-center rounded-full bg-ink text-gypsum">
+                                  <span aria-hidden className="absolute end-3 top-3 grid size-8 place-items-center rounded-full bg-ink text-gypsum">
                                     <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.4">
                                       <path d="m5 12.5 4.5 4.5L19 7.5" />
                                     </svg>
@@ -333,10 +321,10 @@ export function QuoteForm() {
                                 )}
                               </span>
                               <span className="block p-4">
-                                <span className="block font-semibold">{level.label}</span>
-                                <span className="mt-1 block text-sm text-ink/60">{level.hint}</span>
+                                <span className="block font-semibold">{t.levels[level.value].label}</span>
+                                <span className="mt-1 block text-sm text-ink/60">{t.levels[level.value].hint}</span>
                                 <span className="mt-3 block text-sm font-medium">
-                                  EGP {level.rate[0].toLocaleString("en")}–{level.rate[1].toLocaleString("en")} per m²
+                                  {fill(t.rate, { low: level.rate[0].toLocaleString("en"), high: level.rate[1].toLocaleString("en") })}
                                 </span>
                               </span>
                             </button>
@@ -344,10 +332,10 @@ export function QuoteForm() {
                         })}
                       </Choices>
                       <fieldset>
-                        <legend className="text-lg font-semibold">Add to the visit</legend>
-                        <p className="mt-1 text-ink/60">Optional. Priced separately once the engineer has measured.</p>
+                        <legend className="text-lg font-semibold">{t.extrasTitle}</legend>
+                        <p className="mt-1 text-ink/60">{t.extrasHint}</p>
                         <div className="mt-4 flex flex-wrap gap-2.5">
-                          {EXTRAS.map((extra) => {
+                          {t.extras.map((extra) => {
                             const on = form.extras.includes(extra);
                             return (
                               <Pill
@@ -355,7 +343,7 @@ export function QuoteForm() {
                                 selected={on}
                                 onClick={() => update("extras", on ? form.extras.filter((item) => item !== extra) : [...form.extras, extra])}
                               >
-                                <span aria-hidden className="mr-1.5">
+                                <span aria-hidden className="me-1.5">
                                   {on ? "✓" : "+"}
                                 </span>
                                 {extra}
@@ -369,7 +357,7 @@ export function QuoteForm() {
 
                   {step === 4 && (
                     <div className="grid gap-x-8 gap-y-9 sm:grid-cols-2">
-                      <Line id="name" label="Your name" error={errors.name}>
+                      <Line id="name" label={t.name} error={errors.name}>
                         <input
                           id="name"
                           autoComplete="name"
@@ -380,12 +368,13 @@ export function QuoteForm() {
                           className={lineInput}
                         />
                       </Line>
-                      <Line id="phone" label="Mobile number" error={errors.phone}>
+                      <Line id="phone" label={t.phone} error={errors.phone}>
                         <input
                           id="phone"
                           type="tel"
                           autoComplete="tel"
                           placeholder="01X XXXX XXXX"
+                          dir="ltr"
                           value={form.phone}
                           onChange={(event) => update("phone", event.target.value)}
                           aria-invalid={errors.phone ? true : undefined}
@@ -394,20 +383,20 @@ export function QuoteForm() {
                         />
                       </Line>
                       <fieldset className="sm:col-span-2">
-                        <legend className="font-semibold">When do you want to start?</legend>
+                        <legend className="font-semibold">{t.startTitle}</legend>
                         <div className="mt-3 flex flex-wrap gap-2.5">
-                          {START_OPTIONS.map((option) => (
+                          {t.starts.map((option) => (
                             <Pill key={option} selected={form.start === option} onClick={() => update("start", option)}>
                               {option}
                             </Pill>
                           ))}
                         </div>
                       </fieldset>
-                      <Line id="notes" label="Notes for the engineer (optional)" className="sm:col-span-2">
+                      <Line id="notes" label={t.notes} className="sm:col-span-2">
                         <textarea
                           id="notes"
                           rows={2}
-                          placeholder="Layout changes, materials you like, best time to visit"
+                          placeholder={t.notesPlaceholder}
                           value={form.notes}
                           onChange={(event) => update("notes", event.target.value)}
                           className={`${lineInput} resize-none`}
@@ -425,7 +414,7 @@ export function QuoteForm() {
                     onClick={() => goTo(step - 1)}
                     className="inline-flex h-12 items-center rounded-full px-4 font-medium text-ink/70 transition-colors hover:text-ink"
                   >
-                    Back
+                    {t.back}
                   </button>
                 ) : (
                   <span />
@@ -433,14 +422,14 @@ export function QuoteForm() {
                 <div className="flex items-center gap-5">
                   {estimate && (
                     <p className="hidden text-sm text-ink/60 sm:block lg:hidden">
-                      {formatEGP(estimate.low)} – {formatEGP(estimate.high)}
+                      {money(estimate.low)} – {money(estimate.high)}
                     </p>
                   )}
                   <button
                     type="submit"
                     className={`inline-flex h-13 items-center rounded-full px-8 font-semibold transition-colors ${step === STEPS.length - 1 ? "bg-brass text-night hover:bg-brass-soft" : "bg-ink text-gypsum hover:bg-night"}`}
                   >
-                    {step === STEPS.length - 1 ? "Request a site visit" : "Continue"}
+                    {step === STEPS.length - 1 ? t.submit : t.next}
                   </button>
                 </div>
               </div>
@@ -449,48 +438,48 @@ export function QuoteForm() {
         </div>
 
         {/* The spec sheet fills in as the client answers */}
-        <aside aria-label="Your spec" className="flex flex-col bg-ink p-7 text-gypsum md:p-9">
+        <aside aria-label={t.spec} className="flex flex-col bg-ink p-7 text-gypsum md:p-9">
           <div className="flex items-baseline justify-between">
-            <h3 className="type-wide text-xl font-bold">Your spec</h3>
+            <h3 className="type-wide text-xl font-bold">{t.spec}</h3>
             {sent && <p className="text-sm font-medium text-brass">{sent}</p>}
           </div>
           <dl className="mt-6 flex-1 divide-y divide-dashed divide-gypsum/15 border-y border-dashed border-gypsum/15">
-            <SpecRow term="Space" value={labelOf(UNIT_TYPES, form.unitType)} onEdit={edit(0)} />
-            <SpecRow term="Area" value={step > 1 || form.location ? `${form.area} m²` : undefined} onEdit={edit(1)} />
-            <SpecRow term="Location" value={labelOf(LOCATIONS, form.location)} onEdit={edit(1)} />
-            <SpecRow term="Condition" value={labelOf(CURRENT_STATES, form.currentState)} onEdit={edit(2)} />
-            <SpecRow term="Finish" value={labelOf(FINISH_LEVELS, form.finishLevel)} onEdit={edit(3)} />
-            <SpecRow term="Add-ons" value={form.extras.length ? form.extras.join(", ") : undefined} />
+            <SpecRow t={t} term={t.specRows.space} value={form.unitType && t.units[form.unitType]} onEdit={edit(0)} />
+            <SpecRow t={t} term={t.specRows.area} value={step > 1 || form.location ? `${form.area} ${t.sqm}` : undefined} onEdit={edit(1)} />
+            <SpecRow t={t} term={t.specRows.location} value={form.location && t.locations[form.location]} onEdit={edit(1)} />
+            <SpecRow t={t} term={t.specRows.condition} value={form.currentState && t.states[form.currentState].label} onEdit={edit(2)} />
+            <SpecRow t={t} term={t.specRows.finish} value={form.finishLevel && t.levels[form.finishLevel].label} onEdit={edit(3)} />
+            <SpecRow t={t} term={t.specRows.extras} value={form.extras.length ? form.extras.join(t.listSep) : undefined} />
           </dl>
           <div aria-live="polite" className="mt-8">
-            <p className="text-sm text-gypsum/60">Rough estimate, in Egyptian pounds</p>
+            <p className="text-sm text-gypsum/60">{t.estimateTitle}</p>
             {estimate ? (
               <>
                 <p className="type-display mt-2 text-[2.6rem] leading-none text-brass">
                   <span className="block">
-                    {formatEGP(estimate.low).replace("EGP ", "")}
-                    <span className="type-wide text-[0.5em] font-bold text-gypsum/45"> to</span>
+                    {money(estimate.low)}
+                    <span className="type-wide text-[0.5em] font-bold text-gypsum/45"> {t.to}</span>
                   </span>
-                  <span className="block">{formatEGP(estimate.high).replace("EGP ", "")}</span>
+                  <span className="block">{money(estimate.high)}</span>
                 </p>
-                <p className="mt-3">About {estimate.weeks} weeks from signing to handover</p>
+                <p className="mt-3">{fill(t.weeks, { n: estimate.weeks })}</p>
               </>
             ) : (
-              <p className="mt-2 text-gypsum/80">Appears once you pick the space, its condition and a finish.</p>
+              <p className="mt-2 text-gypsum/80">{t.estimateEmpty}</p>
             )}
             <p className="mt-6 text-sm leading-relaxed text-gypsum/50">
-              Materials and labour at 2026 prices. The engineer fixes the final price after the visit.
+              {t.estimateNote}
             </p>
           </div>
         </aside>
       </div>
 
       <p className="mt-8 text-ink/70">
-        Rather talk it through? Call{" "}
-        <a href="tel:+201505336443" className="font-semibold text-ink underline decoration-brass decoration-2 underline-offset-4">
+        {t.callPrefix}{" "}
+        <a href="tel:+201505336443" dir="ltr" className="font-semibold text-ink underline decoration-brass decoration-2 underline-offset-4">
           0150 533 6443
         </a>
-        , Saturday to Thursday, 10am to 7pm.
+        {t.callSuffix}
       </p>
     </section>
   );
@@ -518,7 +507,7 @@ function Tile({ selected, onClick, children }: { selected: boolean; onClick: () 
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`flex min-h-40 flex-col items-start justify-between rounded-md border p-5 text-left transition-colors duration-300 ${selected ? "border-ink bg-ink text-gypsum" : "border-line bg-gypsum/40 hover:border-ink/40 hover:bg-gypsum"}`}
+      className={`flex min-h-40 flex-col items-start justify-between rounded-md border p-5 text-start transition-colors duration-300 ${selected ? "border-ink bg-ink text-gypsum" : "border-line bg-gypsum/40 hover:border-ink/40 hover:bg-gypsum"}`}
     >
       {children}
     </button>
@@ -566,18 +555,19 @@ function Line({
   );
 }
 
-function SpecRow({ term, value, onEdit }: { term: string; value?: string; onEdit?: () => void }) {
+function SpecRow({ t, term, value, onEdit }: { t: Dict["quote"]; term: string; value?: string; onEdit?: () => void }) {
   return (
     <div className="flex items-baseline gap-4 py-3.5">
       <dt className="w-24 shrink-0 text-sm text-gypsum/55">{term}</dt>
-      <dd className={`flex-1 ${value ? "font-medium" : "text-gypsum/35"}`}>{value ?? "Not chosen yet"}</dd>
+      <dd className={`flex-1 ${value ? "font-medium" : "text-gypsum/35"}`}>{value ?? t.notChosen}</dd>
       {value && onEdit && (
         <button
           type="button"
           onClick={onEdit}
           className="text-sm text-gypsum/55 underline-offset-4 transition-colors hover:text-brass hover:underline"
         >
-          Edit<span className="sr-only"> {term.toLowerCase()}</span>
+          {t.edit}
+          <span className="sr-only"> {term}</span>
         </button>
       )}
     </div>

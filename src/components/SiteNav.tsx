@@ -2,15 +2,16 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import type { Dict } from "@/i18n/en";
 
-const LINKS = [
-  { href: "#services", label: "Services" },
-  { href: "#work", label: "Our work" },
-  { href: "#process", label: "Process" },
-  { href: "#quote", label: "Pricing" },
-];
+export function SiteNav({ t, switchHref, switchLang }: { t: Dict["nav"]; switchHref: string; switchLang: string }) {
+  const LINKS = [
+    { href: "#services", label: t.links.services },
+    { href: "#work", label: t.links.work },
+    { href: "#process", label: t.links.process },
+    { href: "#quote", label: t.links.quote },
+  ];
 
-export function SiteNav() {
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
   // While the hero's intro plays (white letter plate), the bar stays solid so it stays readable.
@@ -44,8 +45,8 @@ export function SiteNav() {
         light ? "border-b border-transparent text-gypsum" : "border-b border-ink/10 bg-gypsum/90 text-ink backdrop-blur-md"
       }`}
     >
-      <nav aria-label="Main" className="mx-auto flex h-16 max-w-[90rem] items-center justify-between px-5 md:h-[4.5rem] md:px-10">
-        <a href="#top" className="relative flex items-center" aria-label="Finishera, back to top">
+      <nav aria-label={t.label} className="mx-auto flex h-16 max-w-[90rem] items-center justify-between px-5 md:h-[4.5rem] md:px-10">
+        <a href="#top" className="relative flex items-center" aria-label={t.home}>
           <Image
             src="/brand/finishera-lockup.png"
             alt=""
@@ -60,7 +61,7 @@ export function SiteNav() {
             width={878}
             height={317}
             priority
-            className={`absolute left-0 h-10 w-auto transition-opacity duration-500 md:h-12 ${light ? "opacity-100" : "opacity-0"}`}
+            className={`absolute start-0 h-10 w-auto transition-opacity duration-500 md:h-12 ${light ? "opacity-100" : "opacity-0"}`}
           />
         </a>
 
@@ -71,11 +72,22 @@ export function SiteNav() {
                 {link.label}
                 <span
                   aria-hidden
-                  className="absolute inset-x-0 -bottom-0.5 h-px origin-right scale-x-0 bg-brass transition-transform duration-500 ease-out-expo group-hover:origin-left group-hover:scale-x-100"
+                  className="absolute inset-x-0 -bottom-0.5 h-px origin-right scale-x-0 bg-brass transition-transform duration-500 ease-out-expo group-hover:origin-left group-hover:scale-x-100 rtl:origin-left rtl:group-hover:origin-right"
                 />
               </a>
             </li>
           ))}
+          <li>
+            <a
+              href={switchHref}
+              hrefLang={switchLang}
+              lang={switchLang}
+              aria-label={t.switchName}
+              className="inline-flex h-11 items-center rounded-full border border-current/25 px-4 transition-colors hover:border-brass hover:text-brass"
+            >
+              {t.switchLabel}
+            </a>
+          </li>
           <li>
             <a
               data-magnetic
@@ -84,30 +96,41 @@ export function SiteNav() {
                 light ? "bg-brass text-night hover:bg-brass-soft" : "bg-ink text-gypsum hover:bg-night"
               }`}
             >
-              Book a site visit
+              {t.cta}
             </a>
           </li>
         </ul>
 
+        <div className="-me-2 flex items-center gap-1 md:hidden">
+          <a
+            href={switchHref}
+            hrefLang={switchLang}
+            lang={switchLang}
+            aria-label={t.switchName}
+            className="inline-flex h-11 items-center rounded-full px-3 text-[0.95rem] font-medium"
+          >
+            {t.switchLabel}
+          </a>
         <button
           type="button"
-          className="-mr-2 inline-flex h-11 items-center gap-2 rounded-full px-3 text-[0.95rem] font-medium md:hidden"
+          className="inline-flex h-11 items-center gap-2 rounded-full px-3 text-[0.95rem] font-medium md:hidden"
           aria-expanded={open}
           aria-controls="mobile-menu"
           onClick={() => setOpen((value) => !value)}
         >
-          {open ? "Close" : "Menu"}
+          {open ? t.close : t.menu}
           <span aria-hidden className="relative block h-3 w-5">
             <span className={`absolute left-0 h-0.5 w-5 bg-current transition-transform duration-300 ${open ? "top-1.5 rotate-45" : "top-0"}`} />
             <span className={`absolute left-0 h-0.5 w-5 bg-current transition-transform duration-300 ${open ? "top-1.5 -rotate-45" : "top-2.5"}`} />
           </span>
         </button>
+        </div>
       </nav>
 
       {/* Reading progress */}
       <span
         aria-hidden
-        className="absolute inset-x-0 bottom-0 block h-0.5 origin-left bg-brass"
+        className="absolute inset-x-0 bottom-0 block h-0.5 origin-left bg-brass rtl:origin-right"
         style={{ transform: "scaleX(var(--page, 0))" }}
       />
 
@@ -126,7 +149,7 @@ export function SiteNav() {
           onClick={() => setOpen(false)}
           className="mt-5 flex h-12 items-center justify-center rounded-full bg-ink font-medium text-gypsum"
         >
-          Book a site visit
+          {t.cta}
         </a>
       </div>
     </header>

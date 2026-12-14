@@ -1,31 +1,32 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { Lines, Words } from "@/components/Text";
+import type { Dict } from "@/i18n/en";
 
 const STATS = [
-  { value: 5, suffix: "", label: "years finishing in West Cairo" },
-  { value: 150, suffix: "+", label: "projects handed over" },
-  { value: 6, suffix: "", label: "in-house crews, no subcontractors" },
-  { value: 2, suffix: "", label: "year warranty on all our work" },
+  { value: 5, suffix: "" },
+  { value: 150, suffix: "+" },
+  { value: 6, suffix: "" },
+  { value: 2, suffix: "" },
 ];
 
-export function About() {
+export function About({ t }: { t: Dict["about"] }) {
   return (
     <section id="about" aria-labelledby="about-title" className="relative overflow-hidden">
       <div className="mx-auto max-w-[90rem] px-5 py-24 md:px-10 md:py-36">
         <h2 id="about-title" data-lines className="type-serif text-[clamp(2.6rem,6vw,5.5rem)]">
-          <Lines lines={["We only do one thing:", <em key="b" className="text-brass">the finish.</em>]} />
+          <Lines lines={[t.title[0], <em key="b" className="text-brass">{t.title[1]}</em>]} />
         </h2>
 
         <p data-scrub className="type-serif mt-14 max-w-[30ch] text-[clamp(1.6rem,3.2vw,2.9rem)] leading-[1.18] md:ml-[16%] md:mt-20">
-          <Words text="Finishera is a finishing company in Sheikh Zayed. You hand us a bare concrete space; we hand it back plastered, lit, floored, fitted and painted, with every detail drawn before the first wall is touched." />
+          <Words text={t.body} />
         </p>
 
         <div className="mt-24 grid items-center gap-14 md:mt-32 md:grid-cols-12 md:gap-10">
           <figure className="md:col-span-7">
-            <FloorPlan />
+            <FloorPlan label={t.planLabel} text={t.planNotes} />
             <figcaption data-reveal className="mt-4 text-sm text-ink/60" style={{ "--d": 600 } as CSSProperties}>
-              Every project starts as a drawing like this, with each finish, light and socket marked before work begins.
+              {t.planCaption}
             </figcaption>
           </figure>
 
@@ -34,7 +35,7 @@ export function About() {
               <div data-parallax className="absolute -inset-y-[8%] inset-x-0" style={{ "--speed": -14 } as CSSProperties}>
                 <Image
                   src="/images/craft.jpg"
-                  alt="A Finishera plasterer smoothing a fresh wall with a trowel"
+                  alt={t.craftAlt}
                   fill
                   sizes="(min-width: 768px) 30vw, 100vw"
                   className="object-cover"
@@ -42,24 +43,24 @@ export function About() {
               </div>
             </div>
             <figcaption data-reveal className="mt-3 text-sm text-ink/60">
-              Every wall is plastered twice and checked with a two-metre straightedge before paint.
+              {t.craftCaption}
             </figcaption>
           </figure>
         </div>
 
         <dl className="mt-24 grid grid-cols-2 gap-x-6 gap-y-12 border-t border-line pt-12 md:mt-32 lg:grid-cols-4">
           {STATS.map((stat, index) => (
-            <div key={stat.label} data-reveal style={{ "--d": index * 120 } as CSSProperties}>
-              <dt className="sr-only">{stat.label}</dt>
+            <div key={index} data-reveal style={{ "--d": index * 120 } as CSSProperties}>
+              <dt className="sr-only">{t.stats[index]}</dt>
               <dd>
-                <span className="type-serif block text-[clamp(3.5rem,7vw,6rem)] text-ink">
-                  <span data-count={stat.value} data-suffix={stat.suffix}>
+                <span className="latin type-serif block text-[clamp(3.5rem,7vw,6rem)] text-ink">
+                  <span dir="ltr" data-count={stat.value} data-suffix={stat.suffix}>
                     {stat.value}
                     {stat.suffix}
                   </span>
                 </span>
                 <span aria-hidden className="mt-3 block max-w-[22ch] text-ink/70">
-                  {stat.label}
+                  {t.stats[index]}
                 </span>
               </dd>
             </div>
@@ -71,7 +72,7 @@ export function About() {
 }
 
 /** A two-bedroom plan that draws itself: walls first, then doors, furniture, dimensions and notes. */
-function FloorPlan() {
+function FloorPlan({ label, text }: { label: string; text: Dict["about"]["planNotes"] }) {
   const strokes: [string, number?][] = [
     // Outer walls (double line)
     ["M20 20 H700 V460 H20 Z"],
@@ -103,18 +104,19 @@ function FloorPlan() {
     ["M740 20 V460 M730 20 H750 M730 460 H750", 0.6],
   ];
   const notes = [
-    { x: 360, y: 530, text: "14.20 m", anchor: "middle" as const },
-    { x: 760, y: 248, text: "9.80", anchor: "start" as const },
-    { x: 44, y: 204, text: "living, oak herringbone", anchor: "start" as const },
-    { x: 330, y: 140, text: "bedroom, walnut wall", anchor: "start" as const },
-    { x: 490, y: 400, text: "bath, marble", anchor: "start" as const },
+    { x: 360, y: 530, text: text.width, anchor: "middle" as const },
+    { x: 760, y: 248, text: text.depth, anchor: "start" as const },
+    { x: 44, y: 204, text: text.living, anchor: "start" as const },
+    { x: 330, y: 140, text: text.bedroom, anchor: "start" as const },
+    { x: 490, y: 400, text: text.bath, anchor: "start" as const },
   ];
 
   return (
     <svg
       data-draw
       role="img"
-      aria-label="Hand-drawn floor plan of a two-bedroom apartment with finishes marked in each room"
+      aria-label={label}
+      direction="ltr"
       viewBox="0 0 800 560"
       className="w-full text-ink"
       fill="none"

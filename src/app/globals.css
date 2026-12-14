@@ -53,7 +53,7 @@
 @keyframes step-in {
   from {
     opacity: 0;
-    transform: translateX(18px);
+    transform: translateX(calc(18px * var(--dir, 1)));
   }
 }
 
@@ -147,6 +147,10 @@
     transform: translateY(135%) rotate(2deg);
     transform-origin: left top;
     transition: transform 1.3s var(--ease-out-expo);
+  }
+  [dir="rtl"] [data-lines] .line > span {
+    transform: translateY(135%) rotate(-2deg);
+    transform-origin: right top;
     transition-delay: calc(var(--i, 0) * 110ms + var(--d, 0) * 1ms);
   }
   [data-lines].is-in .line > span {
@@ -250,4 +254,52 @@ body[data-pointer="on"] .cursor-layer {
 #cursor-ring[data-state="label"] .cursor-ring {
   scale: 2.3;
   background-color: var(--color-brass);
+}
+
+/* ---------- Arabic (right-to-left) ---------- */
+
+/* Same layout, Arabic faces: Amiri carries the headline voice, IBM Plex Sans Arabic the text. */
+html[lang="ar"] {
+  --dir: -1;
+  --font-sans: var(--font-plex-arabic), var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-amiri), var(--font-bodoni), Georgia, serif;
+}
+
+/* Latin pieces on Arabic pages (the wordmark, figures) keep the Latin faces. */
+html[lang="ar"] .latin {
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-bodoni), Georgia, serif;
+}
+
+/* Arabic has no italic and its letters must stay joined, so no slant and no tracking. */
+html[lang="ar"] :where(em, i, .italic) {
+  font-style: normal;
+}
+html[lang="ar"] body * {
+  letter-spacing: normal !important;
+}
+
+/* Arabic letters rise and fall further than Latin ones: give lines and masks more room. */
+html[lang="ar"] body {
+  line-height: 1.8;
+}
+html[lang="ar"] .type-serif {
+  line-height: 1.35;
+}
+html[lang="ar"] .type-display {
+  font-weight: 700;
+  line-height: 1.2;
+}
+/* Masks also need room above: shadda and tanween sit high over the letters and were being cut off. */
+html[lang="ar"] [data-lines] .line,
+html[lang="ar"] .hero-mask {
+  padding-top: 0.3em;
+  margin-top: -0.3em;
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
+}
+
+/* The "العربية" switch on English pages */
+html[lang="en"] a[lang="ar"] {
+  font-family: var(--font-plex-arabic), var(--font-sans);
 }

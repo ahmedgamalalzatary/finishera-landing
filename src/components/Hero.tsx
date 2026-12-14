@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { Dict } from "@/i18n/en";
 
 /** Timeline in milliseconds. Every layer runs on one clock so the sequence stays in step. */
 const T = {
@@ -20,7 +21,7 @@ const at = (ms: number) => ms / T.total;
 const ZOOM = 60;
 const EXPO = "cubic-bezier(0.16, 1, 0.3, 1)";
 
-export function Hero() {
+export function Hero({ t }: { t: Dict["hero"] }) {
   const sectionRef = useRef<HTMLElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const plateRef = useRef<HTMLDivElement>(null);
@@ -37,7 +38,7 @@ export function Hero() {
     window.dispatchEvent(new CustomEvent("hero", { detail: "playing" }));
     const section = sectionRef.current!;
 
-    // Zoom through the stem of the second "I", near the centre, so the letter swallows the screen.
+    // Zoom through a letter stem near the centre ("I" in English, alif in Arabic), so the letter swallows the screen.
     const plate = plateRef.current!;
     const plateBox = plate.getBoundingClientRect();
     const stemBox = stemRef.current!.getBoundingClientRect();
@@ -190,7 +191,7 @@ export function Hero() {
   }, [play]);
 
   return (
-    <section ref={sectionRef} id="top" aria-label="Introduction" className="grain relative h-[100svh] min-h-[640px] overflow-hidden bg-night">
+    <section ref={sectionRef} id="top" aria-label={t.label} className="grain relative h-[100svh] min-h-[640px] overflow-hidden bg-night">
       {/* After: the finished room */}
       <div ref={photoRef} className="absolute inset-0 will-change-transform">
         <Image data-hero-image src="/images/finished.jpg" alt="" fill priority sizes="100vw" className="object-cover" />
@@ -203,9 +204,10 @@ export function Hero() {
         className="absolute inset-0 flex items-center justify-center bg-white mix-blend-screen will-change-transform motion-reduce:hidden"
       >
         <span className="type-display whitespace-nowrap text-center text-[13.6vw] leading-none text-black portrait:text-[23.5vw] portrait:leading-[0.86]">
-          FIN<span ref={stemRef}>I</span>
-          <br className="hidden portrait:inline" />
-          SHED
+          {t.plate[0]}
+          <span ref={stemRef}>{t.plate[1]}</span>
+          {t.plate[2].length > 2 && <br className="hidden portrait:inline" />}
+          {t.plate[2]}
         </span>
       </div>
       <p
@@ -213,7 +215,7 @@ export function Hero() {
         aria-hidden
         className="type-serif pointer-events-none absolute inset-x-0 top-[calc(50%+9vw)] text-center text-xl italic text-ink opacity-0 md:text-3xl portrait:top-[calc(50%+25vw)] motion-reduce:hidden"
       >
-        The same room, fourteen weeks later.
+        {t.subline}
       </p>
 
       {/* Before: the bare room, with the finish being drawn over it */}
@@ -221,16 +223,16 @@ export function Hero() {
         <Image
           data-hero-image
           src="/images/shell.jpg"
-          alt="Bare concrete room with an unfinished floor and a sliding glass door"
+          alt={t.shellAlt}
           fill
           priority
           sizes="100vw"
           className="object-cover"
         />
         <div className="absolute inset-0 bg-night/45" />
-        <Sketch />
-        <p className="type-serif absolute bottom-10 left-5 text-2xl italic text-gypsum md:bottom-14 md:left-10 md:text-4xl">
-          Day one: bare concrete.
+        <Sketch notes={t.notes} />
+        <p className="type-serif absolute bottom-10 start-5 text-2xl italic text-gypsum md:bottom-14 md:start-10 md:text-4xl">
+          {t.dayOne}
         </p>
       </div>
 
@@ -242,24 +244,23 @@ export function Hero() {
       <div className="absolute inset-x-0 bottom-0 mx-auto max-w-[90rem] px-5 pb-12 text-gypsum md:px-10 md:pb-16">
         <p data-intro="item" className="mb-5 flex items-center gap-3 text-gypsum/80 opacity-0 motion-reduce:opacity-100">
           <span aria-hidden className="h-px w-10 bg-brass" />
-          Interior finishing, Sheikh Zayed
+          {t.caption}
         </p>
         <h1 className="type-serif text-[clamp(2.35rem,8vw,7.5rem)] leading-[0.98]">
-          <span className="block overflow-hidden pb-[0.08em]">
+          <span className="hero-mask block overflow-hidden pb-[0.08em]">
             <span data-intro="line" className="block [transform:translateY(140%)] motion-reduce:[transform:none]">
-              Bare concrete in.
+              {t.title[0]}
             </span>
           </span>
-          <span className="block overflow-hidden pb-[0.1em]">
+          <span className="hero-mask block overflow-hidden pb-[0.1em]">
             <span data-intro="line" className="block italic text-brass-soft [transform:translateY(140%)] motion-reduce:[transform:none]">
-              A finished home out.
+              {t.title[1]}
             </span>
           </span>
         </h1>
         <div className="mt-7 flex flex-col gap-8 md:mt-9 md:flex-row md:items-end md:justify-between">
           <p data-intro="item" className="max-w-[48ch] text-lg leading-relaxed text-gypsum/85 opacity-0 motion-reduce:opacity-100">
-            Plaster, gypsum ceilings, marble, joinery and lighting, all by our own crews. One fixed price and one site
-            manager, from the first wall to the day you move in.
+            {t.body}
           </p>
           <div data-intro="item" className="flex flex-wrap gap-3 opacity-0 motion-reduce:opacity-100">
             <a
@@ -267,21 +268,21 @@ export function Hero() {
               href="#quote"
               className="inline-flex h-14 items-center rounded-full bg-brass px-8 font-semibold text-night transition-[background-color,transform] duration-300 ease-out-soft hover:bg-brass-soft"
             >
-              Book a free site visit
+              {t.primary}
             </a>
             <a
               data-magnetic
               href="#work"
               className="inline-flex h-14 items-center rounded-full border border-gypsum/40 px-8 font-medium transition-[border-color,background-color,transform] duration-300 ease-out-soft hover:border-gypsum hover:bg-gypsum/10"
             >
-              See our finishing work
+              {t.secondary}
             </a>
           </div>
         </div>
       </div>
 
-      <div data-intro="item" aria-hidden className="absolute bottom-12 right-5 hidden flex-col items-center gap-3 opacity-0 lg:flex xl:right-10 motion-reduce:opacity-100">
-        <span className="text-xs tracking-[0.3em] text-gypsum/60 [writing-mode:vertical-rl]">SCROLL</span>
+      <div data-intro="item" aria-hidden className="absolute end-5 top-1/2 hidden -translate-y-1/2 flex-col items-center gap-3 opacity-0 lg:flex xl:end-10 motion-reduce:opacity-100">
+        <span className="text-xs tracking-[0.3em] text-gypsum/60 [writing-mode:vertical-rl]">{t.scroll}</span>
         <span className="block h-14 w-px animate-[scroll-cue_2.2s_ease-in-out_infinite] bg-brass" />
       </div>
 
@@ -289,13 +290,13 @@ export function Hero() {
         <button
           type="button"
           onClick={play}
-          className="absolute right-5 top-20 inline-flex h-10 animate-[step-in_600ms_var(--ease-out-soft)] items-center gap-2 rounded-full border border-gypsum/30 bg-night/40 px-4 text-sm font-medium text-gypsum backdrop-blur-sm transition-colors hover:border-gypsum md:right-10 md:top-24"
+          className="absolute end-5 top-20 inline-flex h-10 animate-[step-in_600ms_var(--ease-out-soft)] items-center gap-2 rounded-full border border-gypsum/30 bg-night/40 px-4 text-sm font-medium text-gypsum backdrop-blur-sm transition-colors hover:border-gypsum md:end-10 md:top-24"
         >
           <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M3 12a9 9 0 1 0 3-6.7" />
             <path d="M3 4v5h5" />
           </svg>
-          Replay
+          {t.replay}
         </button>
       )}
     </section>
@@ -303,12 +304,13 @@ export function Hero() {
 }
 
 /** The designer's markup over the bare room: a ceiling cove, an arched niche, a TV wall, the floor and dimensions. */
-function Sketch() {
+function Sketch({ notes }: { notes: Dict["hero"]["notes"] }) {
   const ink = { className: "ink", pathLength: 1, style: { strokeDasharray: 1, strokeDashoffset: 1 } } as const;
   return (
     <svg
       data-sketch
       aria-hidden
+      direction="ltr"
       viewBox="0 0 1440 900"
       preserveAspectRatio="xMidYMid slice"
       className="absolute inset-0 size-full text-brass"
@@ -346,22 +348,22 @@ function Sketch() {
       </g>
       <g fill="currentColor" stroke="none" className="font-serif" fontStyle="italic" fontSize="26">
         <text className="note" x="672" y="100" textAnchor="middle" style={{ opacity: 0 }}>
-          6.40 m
+          {notes.width}
         </text>
         <text className="note" x="770" y="258" style={{ opacity: 0 }}>
-          gypsum cove, hidden LED
+          {notes.cove}
         </text>
         <text className="note" x="550" y="638" style={{ opacity: 0 }}>
-          arched niche, Venetian plaster
+          {notes.niche}
         </text>
         <text className="note" x="905" y="760" style={{ opacity: 0 }}>
-          walnut TV wall
+          {notes.tv}
         </text>
         <text className="note" x="1326" y="480" textAnchor="end" style={{ opacity: 0 }}>
-          3.10
+          {notes.height}
         </text>
         <text className="note" x="760" y="858" style={{ opacity: 0 }}>
-          marble 60 × 120
+          {notes.floor}
         </text>
       </g>
     </svg>
