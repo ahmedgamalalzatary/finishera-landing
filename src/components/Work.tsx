@@ -60,7 +60,7 @@ export function Work({ t, levels }: { t: Dict["work"]; levels: Dict["quote"]["le
   }, []);
 
   return (
-    <section ref={sectionRef} id="work" aria-labelledby="work-title" className="relative bg-gypsum">
+    <section ref={sectionRef} id="work" aria-labelledby="work-title" className="relative bg-night">
       <div className="overflow-hidden py-24 md:sticky md:top-0 md:flex md:h-[100svh] md:items-center md:py-0">
         <div
           ref={trackRef}
@@ -70,11 +70,11 @@ export function Work({ t, levels }: { t: Dict["work"]; levels: Dict["quote"]["le
             <h2 id="work-title" data-lines className="type-serif text-[clamp(2.6rem,6vw,5.5rem)]">
               <Lines lines={[t.title[0], <em key="b">{t.title[1]}</em>]} />
             </h2>
-            <p data-reveal className="mt-6 max-w-[36ch] text-lg text-ink/75">
+            <p data-reveal className="mt-6 max-w-[36ch] text-lg text-gypsum/75">
               {t.intro} <span className="md:hidden">{t.swipe}</span>
               <span className="hidden md:inline">{t.scroll}</span>
             </p>
-            <div aria-hidden className="mt-10 hidden h-px w-full bg-line md:block">
+            <div aria-hidden className="mt-10 hidden h-px w-full bg-gypsum/15 md:block">
               <span className="block h-full origin-left bg-brass rtl:origin-right" style={{ transform: "scaleX(var(--h, 0))" }} />
             </div>
           </div>
@@ -106,11 +106,11 @@ export function Work({ t, levels }: { t: Dict["work"]; levels: Dict["quote"]["le
                   ))}
                 </div>
               </div>
-              <p className="mt-5 text-sm text-ink/60">
+              <p className="mt-5 text-sm text-gypsum/60">
                 {fill(t.where, { room: copy.room, place: copy.place })}
               </p>
               <h3 className="type-serif mt-2 text-[clamp(1.7rem,2.6vw,2.4rem)]">{copy.title}</h3>
-              <p className="mt-3 max-w-[42ch] text-ink/75">{copy.summary}</p>
+              <p className="mt-3 max-w-[42ch] text-gypsum/75">{copy.summary}</p>
               <p className="mt-4 flex items-center gap-3 text-sm font-medium">
                 <span className="h-px w-6 bg-brass" aria-hidden />
                 {fill(t.meta, { finish: levels[project.finish].label, weeks: project.weeks })}

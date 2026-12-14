@@ -26,8 +26,8 @@
   }
 
   body {
-    background: var(--color-gypsum);
-    color: var(--color-ink);
+    background: var(--color-night);
+    color: var(--color-gypsum);
     font-family: var(--font-sans);
     font-size: 1.0625rem;
     line-height: 1.6;

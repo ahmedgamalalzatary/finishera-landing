@@ -42,27 +42,12 @@ export function SiteNav({ t, switchHref, switchLang }: { t: Dict["nav"]; switchH
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,color] duration-500 ${
-        light ? "border-b border-transparent text-gypsum" : "border-b border-ink/10 bg-gypsum/90 text-ink backdrop-blur-md"
+        light ? "border-b border-transparent text-gypsum" : "border-b border-gypsum/10 bg-night/85 text-gypsum backdrop-blur-md"
       }`}
     >
       <nav aria-label={t.label} className="mx-auto flex h-16 max-w-[90rem] items-center justify-between px-5 md:h-[4.5rem] md:px-10">
         <a href="#top" className="relative flex items-center" aria-label={t.home}>
-          <Image
-            src="/brand/finishera-lockup.png"
-            alt=""
-            width={878}
-            height={317}
-            priority
-            className={`h-10 w-auto transition-opacity duration-500 md:h-12 ${light ? "opacity-0" : "opacity-100"}`}
-          />
-          <Image
-            src="/brand/finishera-lockup-light.png"
-            alt=""
-            width={878}
-            height={317}
-            priority
-            className={`absolute start-0 h-10 w-auto transition-opacity duration-500 md:h-12 ${light ? "opacity-100" : "opacity-0"}`}
-          />
+          <Image src="/brand/finishera-lockup-light.png" alt="" width={878} height={317} priority className="h-10 w-auto md:h-12" />
         </a>
 
         <ul className="hidden items-center gap-9 text-[0.95rem] font-medium md:flex">
@@ -93,7 +78,7 @@ export function SiteNav({ t, switchHref, switchLang }: { t: Dict["nav"]; switchH
               data-magnetic
               href="#quote"
               className={`inline-flex h-11 items-center rounded-full px-6 transition-[background-color,color,transform] duration-300 ease-out-soft ${
-                light ? "bg-brass text-night hover:bg-brass-soft" : "bg-ink text-gypsum hover:bg-night"
+                "bg-brass text-night hover:bg-brass-soft"
               }`}
             >
               {t.cta}
@@ -134,7 +119,7 @@ export function SiteNav({ t, switchHref, switchLang }: { t: Dict["nav"]; switchH
         style={{ transform: "scaleX(var(--page, 0))" }}
       />
 
-      <div id="mobile-menu" hidden={!open} className="border-t border-ink/10 px-5 pb-8 pt-4 md:hidden">
+      <div id="mobile-menu" hidden={!open} className="border-t border-gypsum/10 px-5 pb-8 pt-4 md:hidden">
         <ul className="flex flex-col">
           {LINKS.map((link, index) => (
             <li key={link.href} className="animate-[step-in_500ms_var(--ease-out-soft)_both]" style={{ animationDelay: `${index * 60}ms` }}>
@@ -147,7 +132,7 @@ export function SiteNav({ t, switchHref, switchLang }: { t: Dict["nav"]; switchH
         <a
           href="#quote"
           onClick={() => setOpen(false)}
-          className="mt-5 flex h-12 items-center justify-center rounded-full bg-ink font-medium text-gypsum"
+          className="mt-5 flex h-12 items-center justify-center rounded-full bg-brass font-semibold text-night"
         >
           {t.cta}
         </a>

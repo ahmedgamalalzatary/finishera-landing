@@ -25,7 +25,7 @@ export function About({ t }: { t: Dict["about"] }) {
         <div className="mt-24 grid items-center gap-14 md:mt-32 md:grid-cols-12 md:gap-10">
           <figure className="md:col-span-7">
             <FloorPlan label={t.planLabel} text={t.planNotes} />
-            <figcaption data-reveal className="mt-4 text-sm text-ink/60" style={{ "--d": 600 } as CSSProperties}>
+            <figcaption data-reveal className="mt-4 text-sm text-gypsum/60" style={{ "--d": 600 } as CSSProperties}>
               {t.planCaption}
             </figcaption>
           </figure>
@@ -42,24 +42,24 @@ export function About({ t }: { t: Dict["about"] }) {
                 />
               </div>
             </div>
-            <figcaption data-reveal className="mt-3 text-sm text-ink/60">
+            <figcaption data-reveal className="mt-3 text-sm text-gypsum/60">
               {t.craftCaption}
             </figcaption>
           </figure>
         </div>
 
-        <dl className="mt-24 grid grid-cols-2 gap-x-6 gap-y-12 border-t border-line pt-12 md:mt-32 lg:grid-cols-4">
+        <dl className="mt-24 grid grid-cols-2 gap-x-6 gap-y-12 border-t border-gypsum/15 pt-12 md:mt-32 lg:grid-cols-4">
           {STATS.map((stat, index) => (
             <div key={index} data-reveal style={{ "--d": index * 120 } as CSSProperties}>
               <dt className="sr-only">{t.stats[index]}</dt>
               <dd>
-                <span className="latin type-serif block text-[clamp(3.5rem,7vw,6rem)] text-ink">
+                <span className="latin type-serif block text-[clamp(3.5rem,7vw,6rem)] text-gypsum">
                   <span dir="ltr" data-count={stat.value} data-suffix={stat.suffix}>
                     {stat.value}
                     {stat.suffix}
                   </span>
                 </span>
-                <span aria-hidden className="mt-3 block max-w-[22ch] text-ink/70">
+                <span aria-hidden className="mt-3 block max-w-[22ch] text-gypsum/70">
                   {t.stats[index]}
                 </span>
               </dd>
@@ -118,7 +118,7 @@ function FloorPlan({ label, text }: { label: string; text: Dict["about"]["planNo
       aria-label={label}
       direction="ltr"
       viewBox="0 0 800 560"
-      className="w-full text-ink"
+      className="w-full text-gypsum"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"

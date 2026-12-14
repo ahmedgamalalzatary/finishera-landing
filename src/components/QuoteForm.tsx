@@ -128,12 +128,12 @@ export function QuoteForm({ t, lang }: { t: Dict["quote"]; lang: "ar" | "en" }) 
         <h2 id="quote-title" data-lines className="type-serif text-[clamp(2.6rem,6vw,5.5rem)]">
           <Lines lines={[t.title[0], <em key="b">{t.title[1]}</em>]} />
         </h2>
-        <p data-reveal className="max-w-[44ch] text-lg text-ink/75">
+        <p data-reveal className="max-w-[44ch] text-lg text-gypsum/75">
           {t.intro}
         </p>
       </div>
 
-      <div data-reveal className="mt-12 grid overflow-hidden rounded-lg shadow-[0_30px_80px_-40px_rgba(25,41,57,0.45)] md:mt-16 lg:grid-cols-[1fr_24rem]">
+      <div data-reveal className="mt-12 grid overflow-hidden rounded-lg shadow-[0_40px_120px_-50px_rgba(0,0,0,0.8)] md:mt-16 lg:grid-cols-[1fr_24rem]">
         {/* The planner */}
         <div className="flex min-h-[38rem] flex-col bg-white">
           {sent ? (
@@ -495,9 +495,9 @@ export function QuoteForm({ t, lang }: { t: Dict["quote"]; lang: "ar" | "en" }) 
         </aside>
       </div>
 
-      <p className="mt-8 text-ink/70">
+      <p className="mt-8 text-gypsum/70">
         {t.callPrefix}{" "}
-        <a href="tel:+201505336443" dir="ltr" className="font-semibold text-ink underline decoration-brass decoration-2 underline-offset-4">
+        <a href="tel:+201505336443" dir="ltr" className="font-semibold text-gypsum underline decoration-brass decoration-2 underline-offset-4">
           0150 533 6443
         </a>
         {t.callSuffix}

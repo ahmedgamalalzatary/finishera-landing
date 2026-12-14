@@ -56,18 +56,18 @@ export function Services({ t }: { t: Dict["services"] }) {
   }, []);
 
   return (
-    <section id="services" aria-labelledby="services-title" className="bg-gypsum">
+    <section id="services" aria-labelledby="services-title" className="bg-night">
       <div className="mx-auto max-w-[90rem] px-5 pb-24 md:px-10 md:pb-36">
-        <div className="flex flex-col gap-6 border-t border-line pt-20 md:flex-row md:items-end md:justify-between md:pt-28">
+        <div className="flex flex-col gap-6 border-t border-gypsum/15 pt-20 md:flex-row md:items-end md:justify-between md:pt-28">
           <h2 id="services-title" data-lines className="type-serif text-[clamp(2.6rem,6vw,5.5rem)]">
             <Lines lines={[t.title[0], <em key="b">{t.title[1]}</em>]} />
           </h2>
-          <p data-reveal className="max-w-[40ch] text-lg text-ink/75">
+          <p data-reveal className="max-w-[40ch] text-lg text-gypsum/75">
             {t.intro}
           </p>
         </div>
 
-        <ul className="mt-14 border-t border-ink/15 md:mt-20" onPointerLeave={() => setActive(null)}>
+        <ul className="mt-14 border-t border-gypsum/15 md:mt-20" onPointerLeave={() => setActive(null)}>
           {SERVICES.map((service, index) => (
             <li
               key={service.image}
@@ -78,7 +78,7 @@ export function Services({ t }: { t: Dict["services"] }) {
               onPointerMove={(event) => {
                 target.current = { x: event.clientX, y: event.clientY };
               }}
-              className="group relative border-b border-ink/15"
+              className="group relative border-b border-gypsum/15"
             >
               <span
                 aria-hidden
@@ -101,7 +101,7 @@ export function Services({ t }: { t: Dict["services"] }) {
                 <h3 className="type-serif text-[clamp(1.7rem,3.4vw,3rem)] transition-transform duration-700 ease-out-expo md:group-hover:translate-x-4 md:rtl:group-hover:-translate-x-4">
                   {t.items[index].name}
                 </h3>
-                <p className="col-span-2 text-ink/70 transition-colors duration-500 group-hover:text-gypsum/75 md:col-span-1">
+                <p className="col-span-2 text-gypsum/70 transition-colors duration-500 group-hover:text-gypsum/75 md:col-span-1">
                   {t.items[index].body}
                 </p>
                 <span

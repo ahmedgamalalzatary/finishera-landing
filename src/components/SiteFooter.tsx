@@ -7,7 +7,7 @@ const UNDERLINE =
 
 export function SiteFooter({ t }: { t: Dict["footer"] }) {
   return (
-    <footer className="grain relative overflow-hidden bg-night text-gypsum">
+    <footer className="grain relative overflow-hidden border-t border-gypsum/10 bg-night text-gypsum">
       <div className="mx-auto max-w-[90rem] px-5 pb-10 pt-20 md:px-10 md:pt-28">
         <div className="grid gap-14 md:grid-cols-12">
           <div data-reveal className="md:col-span-5">
