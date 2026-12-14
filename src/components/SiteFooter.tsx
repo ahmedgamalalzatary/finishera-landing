@@ -28,8 +28,8 @@ export function SiteFooter() {
             <h2 className="type-serif text-2xl italic text-brass-soft">Talk to us</h2>
             <ul className="mt-4 space-y-2 text-gypsum/70">
               {[
-                ["tel:+201001234567", "0100 123 4567"],
-                ["https://wa.me/201001234567", "WhatsApp"],
+                ["tel:+201505336443", "0150 533 6443"],
+                ["https://wa.me/201505336443", "WhatsApp"],
                 ["mailto:hello@finishera.com", "hello@finishera.com"],
                 ["https://instagram.com/", "Instagram"],
               ].map(([href, label]) => (

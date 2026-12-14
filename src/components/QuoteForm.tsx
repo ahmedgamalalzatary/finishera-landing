@@ -487,8 +487,8 @@ export function QuoteForm() {
 
       <p className="mt-8 text-ink/70">
         Rather talk it through? Call{" "}
-        <a href="tel:+201001234567" className="font-semibold text-ink underline decoration-brass decoration-2 underline-offset-4">
-          0100 123 4567
+        <a href="tel:+201505336443" className="font-semibold text-ink underline decoration-brass decoration-2 underline-offset-4">
+          0150 533 6443
         </a>
         , Saturday to Thursday, 10am to 7pm.
       </p>

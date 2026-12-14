@@ -3,8 +3,8 @@ import type { CSSProperties } from "react";
 import { Lines, Words } from "@/components/Text";
 
 const STATS = [
-  { value: 12, suffix: "", label: "years finishing in West Cairo" },
-  { value: 300, suffix: "+", label: "spaces handed over" },
+  { value: 5, suffix: "", label: "years finishing in West Cairo" },
+  { value: 150, suffix: "+", label: "projects handed over" },
   { value: 6, suffix: "", label: "in-house crews, no subcontractors" },
   { value: 2, suffix: "", label: "year warranty on all our work" },
 ];

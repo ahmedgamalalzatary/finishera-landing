@@ -13,10 +13,10 @@ export const CURRENT_STATES = [
 ] as const;
 
 export const FINISH_LEVELS = [
-  { value: "standard", label: "Standard", hint: "Ceramic floors, plastic paint, local fixtures", rate: [4_000, 5_500], pace: 0.8 },
-  { value: "lux", label: "Lux", hint: "Porcelain, gypsum ceilings, branded fixtures", rate: [5_500, 8_000], pace: 1 },
-  { value: "super-lux", label: "Super lux", hint: "Marble accents, hidden lighting, custom joinery", rate: [8_000, 12_000], pace: 1.3 },
-  { value: "ultra-lux", label: "Ultra lux", hint: "Imported marble, smart home, bespoke everything", rate: [12_000, 18_000], pace: 1.6 },
+  { value: "standard", label: "Standard", hint: "Ceramic floors, plastic paint, local fixtures", rate: [6_000, 8_000], pace: 0.8 },
+  { value: "lux", label: "Lux", hint: "Porcelain, gypsum ceilings, branded fixtures", rate: [8_000, 9_000], pace: 1 },
+  { value: "super-lux", label: "Super lux", hint: "Marble accents, hidden lighting, custom joinery", rate: [9_500, 14_000], pace: 1.3 },
+  { value: "ultra-lux", label: "Ultra super lux", hint: "Imported marble, smart home, bespoke everything", rate: [15_000, 20_000], pace: 1.6 },
 ] as const;
 
 export const LOCATIONS = [
