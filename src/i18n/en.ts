@@ -118,6 +118,7 @@ export const en = {
     title: ["Recent", "finishing work"],
     intro: "Rooms we finished this year in Sheikh Zayed and around it.",
     swipe: "Swipe to walk through them.",
+    swipeHint: "Swipe",
     scroll: "Keep scrolling to walk through them.",
     view: "View",
     meta: "{finish} finish, {weeks} weeks on site",

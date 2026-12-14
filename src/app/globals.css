@@ -57,6 +57,17 @@
   }
 }
 
+/* The swipe cue's arrow: a small push in the swipe direction (--dir flips it for Arabic). */
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(calc(7px * var(--dir, 1)));
+  }
+}
+
 @keyframes marquee {
   to {
     transform: translateX(-50%);

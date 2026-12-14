@@ -9,11 +9,51 @@ import { fill } from "@/i18n/fill";
 
 /**
  * On wide screens the section pins and the cards slide sideways as you scroll down.
- * On phones it is a plain swipeable row.
+ * On phones the title sits above a swipeable row of cards, with a swipe cue and a progress line.
  */
 export function Work({ t, levels }: { t: Dict["work"]; levels: Dict["quote"]["levels"] }) {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+
+  // Phones: fill the progress line as the row is swiped, and nudge the row once so the swipe is obvious.
+  useEffect(() => {
+    const row = rowRef.current!;
+    const section = sectionRef.current!;
+    const progress = () => {
+      const max = row.scrollWidth - row.clientWidth;
+      // Right-to-left rows report negative scroll positions.
+      section.style.setProperty("--swipe", max > 0 ? (Math.abs(row.scrollLeft) / max).toFixed(3) : "0");
+    };
+    progress();
+    row.addEventListener("scroll", progress, { passive: true });
+
+    let timer = 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        if (window.matchMedia("(min-width: 768px), (prefers-reduced-motion: reduce)").matches) return;
+        const sign = getComputedStyle(row).direction === "rtl" ? -1 : 1;
+        // Snapping would grab the small push and finish it to the next card, so it is off while the row nudges.
+        timer = window.setTimeout(() => {
+          row.style.scrollSnapType = "none";
+          row.scrollBy({ left: sign * 90, behavior: "smooth" });
+          timer = window.setTimeout(() => {
+            row.scrollTo({ left: 0, behavior: "smooth" });
+            timer = window.setTimeout(() => (row.style.scrollSnapType = ""), 700);
+          }, 650);
+        }, 500);
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(row);
+    return () => {
+      row.removeEventListener("scroll", progress);
+      observer.disconnect();
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current!;
@@ -62,11 +102,9 @@ export function Work({ t, levels }: { t: Dict["work"]; levels: Dict["quote"]["le
   return (
     <section ref={sectionRef} id="work" aria-labelledby="work-title" className="relative bg-night">
       <div className="overflow-hidden py-24 md:sticky md:top-0 md:flex md:h-[100svh] md:items-center md:py-0">
-        <div
-          ref={trackRef}
-          className="flex snap-x snap-mandatory scroll-px-5 gap-6 overflow-x-auto px-5 pb-4 will-change-transform [scrollbar-width:none] md:gap-12 md:overflow-visible md:px-10 md:pb-0 md:pt-16"
-        >
-          <div className="flex w-[80vw] shrink-0 snap-start flex-col justify-end md:w-[34vw] md:max-w-[34rem]">
+        {/* Phones: the title sits above and only the cards swipe. Wide screens: title and cards form one row that slides. */}
+        <div ref={trackRef} className="will-change-transform md:flex md:gap-12 md:px-10 md:pt-16">
+          <div className="flex flex-col justify-end px-5 md:w-[34vw] md:max-w-[34rem] md:shrink-0 md:px-0">
             <h2 id="work-title" data-lines className="type-serif text-[clamp(2.6rem,6vw,5.5rem)]">
               <Lines lines={[t.title[0], <em key="b">{t.title[1]}</em>]} />
             </h2>
@@ -79,6 +117,15 @@ export function Work({ t, levels }: { t: Dict["work"]; levels: Dict["quote"]["le
             </div>
           </div>
 
+          {/* Swipe cue, phones only */}
+          <p aria-hidden className="mt-8 flex items-center gap-3 px-5 text-sm font-medium text-brass-soft md:hidden">
+            {t.swipeHint}
+            <svg viewBox="0 0 24 24" className="size-5 animate-[nudge_1.6s_ease-in-out_infinite] rtl:-scale-x-100 motion-reduce:animate-none" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path d="M4 12h15M13 6l6 6-6 6" />
+            </svg>
+          </p>
+
+          <div ref={rowRef} className="mt-5 flex snap-x snap-mandatory scroll-px-5 gap-6 overflow-x-auto px-5 pb-4 [scrollbar-width:none] md:mt-0 md:shrink-0 md:gap-12 md:overflow-visible md:px-0 md:pb-0">
           {PROJECTS.map((project, index) => {
             const copy = t.projects[project.id];
             return (
@@ -119,6 +166,12 @@ export function Work({ t, levels }: { t: Dict["work"]; levels: Dict["quote"]["le
             );
           })}
           <div aria-hidden className="w-px shrink-0 md:w-[6vw]" />
+          </div>
+
+          {/* Swipe progress, phones only */}
+          <div aria-hidden className="mx-5 mt-4 h-px bg-gypsum/15 md:hidden">
+            <span className="block h-full origin-left bg-brass rtl:origin-right" style={{ transform: "scaleX(max(0.08, var(--swipe, 0)))" }} />
+          </div>
         </div>
       </div>
     </section>
