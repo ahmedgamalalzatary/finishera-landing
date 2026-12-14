@@ -36,7 +36,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <BeforeAfter t={t.beforeAfter} />
         <Work t={t.work} levels={t.quote.levels} />
         <Process t={t.process} />
-        <QuoteForm t={t.quote} />
+        <QuoteForm t={t.quote} lang={lang} />
       </main>
       <SiteFooter t={t.footer} />
       <Motion />

@@ -34,8 +34,9 @@ export function SiteFooter({ t }: { t: Dict["footer"] }) {
               {[
                 ["tel:+201505336443", "0150 533 6443"],
                 ["https://wa.me/201505336443", t.whatsapp],
-                ["mailto:hello@finishera.com", "hello@finishera.com"],
-                ["https://instagram.com/", t.instagram],
+                ["mailto:info@finishera.com", "info@finishera.com"],
+                ["https://www.instagram.com/finishera.interior.studio", t.instagram],
+                ["https://www.facebook.com/profile.php?id=100063321836137", t.facebook],
               ].map(([href, label]) => (
                 <li key={href}>
                   <a href={href} dir={href.startsWith("tel:") ? "ltr" : undefined} className="group relative transition-colors hover:text-gypsum">

@@ -20,6 +20,7 @@ import {
   type QuoteInput,
   type UnitType,
 } from "@/lib/quote";
+import { bookVisit } from "@/app/actions/book-visit";
 import type { Dict } from "@/i18n/en";
 import { fill } from "@/i18n/fill";
 
@@ -46,7 +47,7 @@ type Form = {
   notes: string;
 };
 
-export function QuoteForm({ t }: { t: Dict["quote"] }) {
+export function QuoteForm({ t, lang }: { t: Dict["quote"]; lang: "ar" | "en" }) {
   const EMPTY: Form = { area: 150, extras: [], start: t.starts[0], name: "", phone: "", notes: "" };
   const STEPS = t.steps.map((item, index) => ({ ...item, fields: STEP_FIELDS[index] }));
   const money = (value: number) => formatEGP(value, t);
@@ -54,6 +55,9 @@ export function QuoteForm({ t }: { t: Dict["quote"] }) {
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<QuoteErrors>({});
   const [sent, setSent] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [sendFailed, setSendFailed] = useState(false);
+  const trapRef = useRef<HTMLInputElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   // Move focus to the new question only after the visitor has started using the planner.
   const [engaged, setEngaged] = useState(false);
@@ -90,8 +94,14 @@ export function QuoteForm({ t }: { t: Dict["quote"] }) {
       goTo(step + 1);
       return;
     }
+    // Last step: email the request to the office, then show the confirmation.
     setEngaged(true);
-    setSent(`FN-${values.phone.replace(/\D/g, "").slice(-4)}${values.area % 100}`);
+    setSending(true);
+    setSendFailed(false);
+    bookVisit({ lang, ...values, website: trapRef.current?.value })
+      .then((result) => (result.ok ? setSent(result.reference) : setSendFailed(true)))
+      .catch(() => setSendFailed(true))
+      .finally(() => setSending(false));
   };
 
   /** Single-choice steps move on as soon as a choice is made. */
@@ -157,6 +167,8 @@ export function QuoteForm({ t }: { t: Dict["quote"] }) {
               }}
               className="flex flex-1 flex-col"
             >
+              {/* Bot trap: hidden from people and screen readers, filled in only by bots. */}
+              <input ref={trapRef} name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
               <nav aria-label={t.stepsLabel} className="border-b border-line px-5 md:px-10">
                 <ol className="flex gap-1.5 py-4 md:gap-2">
                   {STEPS.map((item, index) => {
@@ -407,6 +419,14 @@ export function QuoteForm({ t }: { t: Dict["quote"] }) {
                 </div>
               </div>
 
+              {sendFailed && (
+                <p role="alert" className="mx-5 mb-4 rounded-md bg-red-50 px-4 py-3 font-medium text-red-800 md:mx-10">
+                  {t.sendError}{" "}
+                  <a href="tel:+201505336443" dir="ltr" className="whitespace-nowrap underline underline-offset-4">
+                    0150 533 6443
+                  </a>
+                </p>
+              )}
               <div className="flex items-center justify-between gap-4 border-t border-line px-5 py-5 md:px-10">
                 {step > 0 ? (
                   <button
@@ -427,9 +447,10 @@ export function QuoteForm({ t }: { t: Dict["quote"] }) {
                   )}
                   <button
                     type="submit"
-                    className={`inline-flex h-13 items-center rounded-full px-8 font-semibold transition-colors ${step === STEPS.length - 1 ? "bg-brass text-night hover:bg-brass-soft" : "bg-ink text-gypsum hover:bg-night"}`}
+                    disabled={sending}
+                    className={`inline-flex h-13 disabled:cursor-wait disabled:opacity-70 items-center rounded-full px-8 font-semibold transition-colors ${step === STEPS.length - 1 ? "bg-brass text-night hover:bg-brass-soft" : "bg-ink text-gypsum hover:bg-night"}`}
                   >
-                    {step === STEPS.length - 1 ? t.submit : t.next}
+                    {sending ? t.sending : step === STEPS.length - 1 ? t.submit : t.next}
                   </button>
                 </div>
               </div>
