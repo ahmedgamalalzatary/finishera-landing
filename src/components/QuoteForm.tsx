@@ -135,7 +135,7 @@ export function QuoteForm({ t, lang }: { t: Dict["quote"]; lang: "ar" | "en" }) 
 
       <div data-reveal className="mt-12 grid overflow-hidden rounded-lg shadow-[0_40px_120px_-50px_rgba(0,0,0,0.8)] md:mt-16 lg:grid-cols-[1fr_24rem]">
         {/* The planner */}
-        <div className="flex min-h-[38rem] flex-col bg-white">
+        <div className="flex min-h-[38rem] flex-col bg-white text-ink">
           {sent ? (
             <div className="flex flex-1 flex-col justify-center p-7 md:p-14">
               <p aria-hidden className="grid size-14 place-items-center rounded-full bg-brass text-night">
